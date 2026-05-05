@@ -67,8 +67,8 @@ export default function DocUploadForm({ employee, onClose }) {
           <Typography variant="caption" sx={{ color: "#92400E", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em" }}>
             Employee
           </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600, color: "#1C1917", mt: 0.3 }}>
-            #{employee.id} — {employee.name}
+          <Typography variant="body2" sx={{ fontWeight: 200,fontSize:"small", color: "#1C1917", mt: 0.3 }}>
+            {employee.employeeId} — {employee.name}
           </Typography>
         </Box>
 

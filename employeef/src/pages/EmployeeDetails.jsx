@@ -83,7 +83,7 @@ export default function EmployeeDetails({ employee, onClose }) {
         sx: {
           width: { xs: "100vw", sm: 420 },
           background: "linear-gradient(160deg, #1C1917 0%, #292524 100%)",
-          color: "#fff",
+          color: "#ffffff",
           display: "flex",
           flexDirection: "column",
         },
@@ -102,14 +102,14 @@ export default function EmployeeDetails({ employee, onClose }) {
           sx={{
             width: 52, height: 52, fontWeight: 800, fontSize: "1.1rem",
             background: "linear-gradient(135deg, #EA580C, #7C2D12)",
-            boxShadow: "0 4px 14px rgba(234,88,12,0.4)",
+            boxShadow: "0 4px 14px rgba(253, 94, 8, 0.4)",
           }}
         >
           {initials}
         </Avatar>
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 700, fontSize: "1.05rem", color: "#fff", noWrap: true }}>
+          <Typography sx={{ fontWeight:700, fontSize: "1.05rem", color:"#bd540f", noWrap: true, textTransform: "uppercase" }}>
             {employee?.name}
           </Typography>
           <Chip
@@ -118,8 +118,8 @@ export default function EmployeeDetails({ employee, onClose }) {
             sx={{
               mt: 0.5,
               bgcolor: "rgba(234,88,12,0.2)",
-              color: "#FED7AA",
-              border: "1px solid rgba(234,88,12,0.3)",
+              color: "#44180d",
+              border: "1px solid rgba(234, 90, 12, 0.83)",
               fontWeight: 600,
               height: 20,
               fontSize: "0.72rem",
@@ -140,17 +140,17 @@ export default function EmployeeDetails({ employee, onClose }) {
       {/* ── Body ── */}
       <Box sx={{ flex: 1, overflowY: "auto", px: 3, py: 2.5,
         "&::-webkit-scrollbar": { width: 5 },
-        "&::-webkit-scrollbar-thumb": { bgcolor: "rgba(255,255,255,0.15)", borderRadius: 4 },
+        "&::-webkit-scrollbar-thumb": { bgcolor: "rgba(197, 70, 19, 0.15)", borderRadius: 4 },
       }}>
 
         {/* Employee details */}
         <Typography variant="caption"
-          sx={{ color: "rgba(255,255,255,0.4)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+          sx={{ color: "rgba(170, 53, 7, 0.4)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
           Employee Details
         </Typography>
 
         <Stack spacing={1} sx={{ mt: 1.5, mb: 3 }}>
-          <InfoRow icon={<BadgeRoundedIcon fontSize="small" />}    label="Employee ID"  value={`#${employee?.id}`} />
+          <InfoRow icon={<BadgeRoundedIcon fontSize="small" />}    label="Employee ID"  value={employee?.employeeId} />
           <InfoRow icon={<AttachMoneyRoundedIcon fontSize="small" />} label="Salary"    value={employee?.salary?.toLocaleString?.() || employee?.salary} />
           <InfoRow icon={<BusinessRoundedIcon fontSize="small" />} label="Department"   value={employee?.departmentName} />
           <InfoRow icon={<BadgeRoundedIcon fontSize="small" />}    label="Role"         value={employee?.role} />
@@ -160,7 +160,7 @@ export default function EmployeeDetails({ employee, onClose }) {
 
         {/* Documents */}
         <Typography variant="caption"
-          sx={{ color: "rgba(255,255,255,0.4)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+          sx={{ color: "rgba(53, 9, 9, 0.86)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>
           Documents
         </Typography>
 
@@ -180,7 +180,7 @@ export default function EmployeeDetails({ employee, onClose }) {
               }}
             >
               <DescriptionRoundedIcon sx={{ fontSize: 36, color: "rgba(255,255,255,0.2)", mb: 1 }} />
-              <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.35)" }}>
+              <Typography variant="body2" sx={{ color: "rgba(85, 17, 17, 0.56)" }}>
                 No documents uploaded yet
               </Typography>
             </Box>
@@ -196,8 +196,8 @@ export default function EmployeeDetails({ employee, onClose }) {
                       display: "flex", alignItems: "center", gap: 1.5,
                       p: 1.5,
                       borderRadius: 2,
-                      bgcolor: "rgba(255,255,255,0.06)",
-                      border: "1px solid rgba(255,255,255,0.08)",
+                      bgcolor: "rgba(150, 12, 12, 0.06)",
+                      border: "1px solid rgba(187, 19, 19, 0.08)",
                       "&:hover": { bgcolor: "rgba(255,255,255,0.10)" },
                       transition: "background 0.15s",
                     }}
@@ -213,10 +213,10 @@ export default function EmployeeDetails({ employee, onClose }) {
                     </Box>
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 700, color: "#fff", noWrap: true, fontSize: "0.82rem" }}>
+                      <Typography variant="body2" sx={{ fontWeight: 700, color: "#1a0d0d", noWrap: true, fontSize: "0.82rem" }}>
                         {doc.documentType?.replace(/_/g, " ")}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.45)", display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <Typography variant="caption" sx={{ color: "rgba(7, 3, 3, 0.45)", display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {doc.fileName}
                       </Typography>
                     </Box>
@@ -227,7 +227,7 @@ export default function EmployeeDetails({ employee, onClose }) {
                         onClick={() => handleDownload(doc)}
                         disabled={isDownloading}
                         sx={{
-                          color: "#FED7AA",
+                          color: "#ce550f",
                           bgcolor: "rgba(234,88,12,0.15)",
                           "&:hover": { bgcolor: "rgba(234,88,12,0.3)" },
                           flexShrink: 0,
@@ -247,13 +247,15 @@ export default function EmployeeDetails({ employee, onClose }) {
       </Box>
 
       {/* ── Footer ── */}
-      <Box sx={{ px: 3, py: 2, borderTop: "1px solid rgba(255,255,255,0.08)", flexShrink: 0 }}>
+      <Box sx={{ px: 3, py: 2, borderTop: "1px solid rgba(80, 14, 14, 0.08)", flexShrink: 0 }}>
         <Button fullWidth onClick={onClose} variant="outlined"
           sx={{
-            borderColor: "rgba(255,255,255,0.18)",
-            color: "rgba(255,255,255,0.75)",
+            borderColor: "rgba(172, 54, 18, 0.18)",
+            color: "rgba(65, 16, 16, 0.96)",
+            fontWeight:800,
+            fontSize:"small",
             borderRadius: 2,
-            "&:hover": { borderColor: "rgba(255,255,255,0.35)", bgcolor: "rgba(255,255,255,0.06)" },
+            "&:hover": { borderColor: "rgba(211, 110, 16, 0.35)", bgcolor: "rgba(189, 120, 17, 0.06)" },
           }}>
           Close
         </Button>

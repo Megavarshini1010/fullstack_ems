@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Box, Typography, IconButton, Collapse } from "@mui/material";
+import { Box, Typography, IconButton, Collapse, Tooltip } from "@mui/material";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import ApartmentIcon from "@mui/icons-material/Apartment";
@@ -21,62 +21,97 @@ const NexoraLogo = () => (
 
 const ORG_PATHS = ["/employees", "/departments", "/roles"];
 
-// ✅ navigate passed as prop — no unused hook
+const tooltipSlotProps = {
+  popper: {
+    modifiers: [{ name: "offset", options: { offset: [0, -4] } }],
+  },
+  tooltip: {
+    sx: {
+      bgcolor: "white",
+      color: "#d36013",
+      fontSize: "0.75rem",
+      border:"1px solid #d36013",
+      fontWeight: 500,
+      borderRadius: "8px",
+      px: 1.2,
+      py: 0.6,
+      boxShadow: "0 4px 12px rgba(209, 98, 33, 0.18)",
+    },
+  },
+};
+
 const NavItem = ({ path, icon, label, sidebarOpen, navigate }) => {
   const location = useLocation();
   const active = location.pathname === path;
 
   return (
-    <Box
-      onClick={() => navigate(path)}
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 1.5,
-        px: 1.2,
-        py: 1,
-        borderRadius: "10px",
-        cursor: "pointer",
-        mb: 0.4,
-        bgcolor: active ? "#f97316" : "transparent",
-        color: active ? "#fff" : "#64748b",
-        transition: "all 0.18s ease",
-        whiteSpace: "nowrap",
-        "& svg": { color: "inherit" },
-        "&:hover": {
-          bgcolor: active ? "#ea580c" : "#fff7ed",
-          color: active ? "#fff" : "#f97316",
-          transform: "translateX(3px)",
-        },
-      }}
+    <Tooltip
+      title={!sidebarOpen ? label : ""}
+      placement="right"
+      arrow
+      slotProps={tooltipSlotProps}
     >
-      {icon}
-      {sidebarOpen && (
-        <Typography sx={{ fontSize: "0.875rem", fontWeight: active ? 600 : 500, color: "inherit" }}>
-          {label}
-        </Typography>
-      )}
-    </Box>
+      <Box
+        onClick={() => navigate(path)}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+          px: 1.2,
+          py: 1,
+          borderRadius: "10px",
+          cursor: "pointer",
+          mb: 0.4,
+          bgcolor: active ? "#f97316" : "transparent",
+          color: active ? "#fff" : "#291310",
+          transition: "all 0.18s ease",
+          whiteSpace: "nowrap",
+          "& svg": { color: "inherit" },
+          "&:hover": {
+            bgcolor: active ? "#ea580c" : "#fff7ed",
+            color: active ? "#fff" : "#f97316",
+            transform: "translateX(3px)",
+          },
+        }}
+      >
+        {icon}
+        {sidebarOpen && (
+          <Typography sx={{ fontSize: "0.875rem", fontWeight: active ? 600 : 500, color: "inherit" }}>
+            {label}
+          </Typography>
+        )}
+      </Box>
+    </Tooltip>
   );
 };
 
-// ✅ Receives open + onToggle from DashboardLayout — no internal open state
 const Sidebar = ({ open: sidebarOpen, onToggle }) => {
-  const [orgManualOpen, setOrgManualOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   const isOrgActive = ORG_PATHS.includes(location.pathname);
-  // ✅ Derived — no useEffect, no setState cascade
-  const orgOpen = sidebarOpen && (orgManualOpen || isOrgActive);
+
+  const [orgManualOpen, setOrgManualOpen] = useState(isOrgActive);
+  const [orgManuallyClosed, setOrgManuallyClosed] = useState(false);
+
+  const orgOpen = sidebarOpen && (orgManualOpen || (isOrgActive && !orgManuallyClosed));
 
   const handleOrgToggle = () => {
-    if (sidebarOpen) setOrgManualOpen((p) => !p);
+    if (!sidebarOpen) return;
+    if (orgOpen) {
+      setOrgManualOpen(false);
+      setOrgManuallyClosed(true);
+    } else {
+      setOrgManualOpen(true);
+      setOrgManuallyClosed(false);
+    }
   };
 
-  // ✅ When sidebar closes, reset org group too — done in onToggle handler
   const handleToggle = () => {
-    if (sidebarOpen) setOrgManualOpen(false);
+    if (sidebarOpen) {
+      setOrgManualOpen(false);
+      setOrgManuallyClosed(false);
+    }
     onToggle();
   };
 
@@ -104,7 +139,7 @@ const Sidebar = ({ open: sidebarOpen, onToggle }) => {
         overflow: "hidden",
       }}
     >
-      {/* ✅ Logo — exactly 64px tall to align with Navbar height */}
+      {/* Header */}
       <Box
         sx={{
           height: 64,
@@ -139,39 +174,46 @@ const Sidebar = ({ open: sidebarOpen, onToggle }) => {
         <NavItem path="/dashboard" icon={<DashboardIcon fontSize="small" />} label="Dashboard" sidebarOpen={sidebarOpen} navigate={navigate} />
 
         {/* Organization group */}
-        <Box
-          onClick={handleOrgToggle}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            px: 1.2, py: 1,
-            borderRadius: "10px",
-            cursor: sidebarOpen ? "pointer" : "default",
-            mb: 0.4,
-            bgcolor: isOrgActive && !orgOpen ? "#f97316" : orgOpen ? "#fff7ed" : "transparent",
-            color: isOrgActive && !orgOpen ? "#fff" : orgOpen ? "#f97316" : "#64748b",
-            transition: "all 0.18s ease",
-            "& svg": { color: "inherit" },
-            "&:hover": {
-              bgcolor: isOrgActive && !orgOpen ? "#ea580c" : "#fff7ed",
-              color: isOrgActive && !orgOpen ? "#fff" : "#f97316",
-            },
-          }}
+        <Tooltip
+          title={!sidebarOpen ? "Organization" : ""}
+          placement="right"
+          arrow
+          slotProps={tooltipSlotProps}
         >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <BusinessCenterIcon fontSize="small" />
-            {sidebarOpen && (
-              <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "inherit", whiteSpace: "nowrap" }}>
-                Organization
-              </Typography>
+          <Box
+            onClick={handleOrgToggle}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              px: 1.2, py: 1,
+              borderRadius: "10px",
+              cursor: sidebarOpen ? "pointer" : "default",
+              mb: 0.4,
+              bgcolor: isOrgActive && !orgOpen ? "#f97316" : orgOpen ? "#fff7ed" : "transparent",
+              color: isOrgActive && !orgOpen ? "#fff" : orgOpen ? "#f97316" : "#64748b",
+              transition: "all 0.18s ease",
+              "& svg": { color: "inherit" },
+              "&:hover": {
+                bgcolor: isOrgActive && !orgOpen ? "#ea580c" : "#fff7ed",
+                color: isOrgActive && !orgOpen ? "#fff" : "#f97316",
+              },
+            }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+              <BusinessCenterIcon fontSize="small" />
+              {sidebarOpen && (
+                <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: "inherit", whiteSpace: "nowrap" }}>
+                  Organization
+                </Typography>
+              )}
+            </Box>
+            {sidebarOpen && (orgOpen
+              ? <ExpandLessIcon sx={{ fontSize: 18 }} />
+              : <ExpandMoreIcon sx={{ fontSize: 18 }} />
             )}
           </Box>
-          {sidebarOpen && (orgOpen
-            ? <ExpandLessIcon sx={{ fontSize: 18 }} />
-            : <ExpandMoreIcon sx={{ fontSize: 18 }} />
-          )}
-        </Box>
+        </Tooltip>
 
         <Collapse in={orgOpen} timeout={200}>
           <Box sx={{ ml: 1.5, pl: 1.5, borderLeft: "2px solid #fed7aa", mb: 0.5 }}>
@@ -184,7 +226,7 @@ const Sidebar = ({ open: sidebarOpen, onToggle }) => {
         <NavItem path="/hierarchy" icon={<AccountTreeIcon fontSize="small" />} label="Hierarchy" sidebarOpen={sidebarOpen} navigate={navigate} />
       </Box>
 
-      {/* ✅ Toggle — always centered */}
+      {/* Footer toggle */}
       <Box
         sx={{
           height: 56,
